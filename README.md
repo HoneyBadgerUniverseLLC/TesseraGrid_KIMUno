@@ -93,11 +93,11 @@ against a simple Python reference, including every possible center-cell plus
 eight-neighbor arrangement under both rules. It also verifies the real code
 for keypad controls and serial board formatting, with monitor I/O calls
 modeled at their documented entry addresses. The paper-tape encoder is
-round-trip checksum tested. This is not yet a physical KIM Uno qualification.
+round-trip checksum tested. Separately, Golly 3.3 produced 145 full 8×8 frames (9,280 exact cell states) across six cases. The actual 6502 machine code matched every state. The reference fixtures and reproducible generator are included. This is not yet a physical KIM Uno qualification.
 
 Measured maximum in that emulated workload: 21,586 CPU cycles per generation
 (not a physical performance measurement).
 
-See build/test.log for the run on the Mac Studio. Physical serial transfer,
+See build/test.log for the run on the Mac Studio. To regenerate Golly fixtures, run `.venv/bin/python tools/golly_oracle.py /path/to/bgolly tests/fixtures/golly-8x8.json` and rerun `make test`. Physical serial transfer,
 actual ROM/firmware behavior, and keypad/LED operation must be verified on
 the KIM Uno before calling it hardware-qualified.

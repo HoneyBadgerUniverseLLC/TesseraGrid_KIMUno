@@ -1,6 +1,7 @@
 """Execute the actual assembled NMOS 6502 instructions; model only monitor I/O."""
 from pathlib import Path
 import random
+import json
 import re
 import sys
 from collections import deque
@@ -179,7 +180,24 @@ def check_package():
     assert decode(Path("build/tessera-kim.ptp").read_bytes())==dict(enumerate(BINARY,BASE))
     print(f"PASS {len(BINARY)}-byte RAM image, entry $0200/$0203, paper-tape round trip with checksums")
 
+
+def check_golly():
+    fixture=json.loads(Path("tests/fixtures/golly-8x8.json").read_text())
+    m=Machine()
+    count=0
+    for case in fixture["cases"]:
+        m.board=list(map(int,case["frames"][0]))
+        m.m.memory[SYM["rule"]]=0x80 if case["rule"]=="B36/S23" else 0
+        m.m.memory[SYM["gen"]]=0
+        for generation,frame in enumerate(case["frames"]):
+            assert m.board==list(map(int,frame)),(case["name"],generation)
+            count+=1
+            if generation<len(case["frames"])-1:m.call("step")
+        print(f'Golly PASS {case["name"]}: {len(case["frames"])} exact frames')
+    print(f"PASS {count} complete Golly frames in {len(fixture['cases'])} cases ({count*64} cell states)")
+
 if __name__=="__main__":
     check_package()
     check_controls()
     check_reference()
+    check_golly()
