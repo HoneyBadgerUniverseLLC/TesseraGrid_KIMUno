@@ -1,0 +1,103 @@
+# TesseraGrid for KIM Uno
+
+A deliberately tiny TesseraGrid port for the KIM Uno and KIM-1. Written in
+NMOS 6502 assembly, using the standard monitor routines rather than altering
+the KIM Uno firmware. It computes every generation on the target, not on the
+host PC. MIT licensed, as with the rest of TesseraGrid.
+
+**500 bytes of program code** in $0200–$03F3. Both 8×8 boards (128 bytes)
+and 13 bytes of workspace occupy $0020–$00AC. No second kilobyte, EEPROM,
+added RAM, floating-point library, display extension, or external processing
+is required. The 6502 stack and KIM monitor's normal workspace remain reserved.
+
+## Modes
+
+- $0200: KIM keypad and six-digit LED display.
+- $0203: serial teleprinter mode, showing the full 8×8 grid.
+- Conway B3/S23 and HighLife B36/S23, with toroidal edges.
+- Step one generation at a time and watch actual cells evolve.
+- Glider, blinker, block, clear, and cell editing.
+
+The six digits represent **GG RR MM** in hexadecimal:
+
+- GG: generation modulo 256.
+- RR: row 00–07 in Conway, 80–87 in HighLife.
+- MM: eight live/dead cells of the selected row, bit 7 (left) to bit 0 (right).
+
+For example, initial glider row 1 reads 00 01 20, because the live cell is at column 2.
+
+| Key | Action |
+|---|---|
+| 0–7 | Toggle selected row's column 0–7 |
+| 8 | Advance one generation |
+| 9 | Next row |
+| A | Previous row |
+| B | Load glider |
+| C | Load blinker |
+| D | Load 2×2 block |
+| E | Clear |
+| F | Switch Conway / HighLife |
+| ST | Stop and return to monitor |
+
+Preset keys reset the generation counter, but retain rule and selected row.
+Switching rules retains the board and generation count. In serial mode the
+header is GG RR, then 8 lines of dots and hashes. Both modes start with a
+glider in Conway mode.
+
+## Build on macOS
+
+Install 64tass (e.g. Homebrew), Python 3; then:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+make test
+```
+
+- build/tessera-kim.bin: raw binary, load at $0200
+- build/tessera-kim.ptp: checksummed KIM monitor ASCII paper tape
+- build/tessera-kim.lst: annotated assembly and hex opcodes
+- build/tessera-kim.labels: symbol addresses
+
+## Load onto a KIM Uno
+
+Use its USB-to-TTL serial interface (confirm voltage and wiring against the
+actual board). The original KIM Uno uses 9600 bps, 8 data bits, no parity,
+1 stop bit. Ensure another terminal isn't already connected and disable
+single-step. This overwrites RAM $0200–$03F3 and uses $0020–$00AC; save any
+existing program first. No firmware or EEPROM is written.
+
+1. With the monitor active, use TAB to enter the KIM teleprinter mode.
+2. Type uppercase L and send build/tessera-kim.ptp as text; use pacing
+   (10 ms/character, 100 ms/line) rather than an unpaced paste.
+3. Confirm the monitor completes successfully and examine $0200 (first
+   byte is 4C) and the remainder of the loaded program as needed.
+4. In teleprinter mode, select $0203 and G to launch the serial edition.
+   A full board is printed after every command.
+5. For front-panel operation, stop/reset to the monitor, switch back
+   to keypad/display mode, select $0200 and press GO.
+
+Do not use Q or other monitor commands while the program itself is running.
+Power-off normally loses RAM. Use the monitor's documented save function if
+persistent installation is desired.
+
+References:
+- KIM Uno maker's manual: https://obsolescence.wixsite.com/obsolescence/kim-uno-how-to-use
+- MOS KIM-1 user manual, Appendix F: https://bitsavers.org/components/mosTechnology/kim-1/6500-15B_KIM-1_Users_Manual_197608.pdf
+
+## Validation
+
+The supplied test boots and runs the assembled binary on py65's NMOS 6502
+instruction emulator. It independently compares 1,664 complete generations
+against a simple Python reference, including every possible center-cell plus
+eight-neighbor arrangement under both rules. It also verifies the real code
+for keypad controls and serial board formatting, with monitor I/O calls
+modeled at their documented entry addresses. The paper-tape encoder is
+round-trip checksum tested. This is not yet a physical KIM Uno qualification.
+
+Measured maximum in that emulated workload: 21,586 CPU cycles per generation
+(not a physical performance measurement).
+
+See build/test.log for the run on the Mac Studio. Physical serial transfer,
+actual ROM/firmware behavior, and keypad/LED operation must be verified on
+the KIM Uno before calling it hardware-qualified.
