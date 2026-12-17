@@ -2,6 +2,9 @@
 ; 8 x 8 toroidal B3/S23 and B36/S23.
 ; All program bytes at $0200-$03FF; two byte-per-cell boards in safe zero page.
 .cpu "6502"
+.weak
+KEYPAD_ONLY = 0
+.endweak
 board    = $20
 nextbuf  = $60
 gen      = $a0
@@ -24,10 +27,12 @@ SCANDS   = $1f1f
 GETKEY   = $1f6a
 GETCH    = $1e5a
 OUTCH    = $1ea0
-PRTBYT   = $1e38
+PRTBYT   = $1e3b
     * = $0200
+    .if !KEYPAD_ONLY
     jmp keypad_entry
     jmp serial_entry   ; $0203, with KIM monitor in serial mode
+    .endif
 keypad_entry:
     cld
     jsr init
@@ -48,6 +53,7 @@ keypad_release:
     jsr command
     jmp keypad_loop
 
+    .if !KEYPAD_ONLY
 serial_entry:
     cld
     jsr init
@@ -74,6 +80,8 @@ digit:
 serial_cmd:
     jsr command
     jmp serial_loop
+
+    .endif
 
 init:
     lda #0
@@ -287,6 +295,7 @@ maskloop:
 
 ; Serial: generation/rule/selected row header, then the entire 8x8 board.
 ; Monitor OUTCH preserves X on original KIM-1. Save it anyway for clones.
+    .if !KEYPAD_ONLY
 print_board:
     jsr newline
     lda gen
@@ -336,5 +345,6 @@ out_preserve_x:
     pla
     tax
     rts
+    .endif
 program_end:
 .cerror program_end > $0400, "program exceeds 1 KiB KIM main RAM"

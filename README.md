@@ -101,3 +101,53 @@ Measured maximum in that emulated workload: 21,586 CPU cycles per generation
 See build/test.log for the run on the Mac Studio. To regenerate Golly fixtures, run `.venv/bin/python tools/golly_oracle.py /path/to/bgolly tests/fixtures/golly-8x8.json` and rerun `make test`. Physical serial transfer,
 actual ROM/firmware behavior, and keypad/LED operation must be verified on
 the KIM Uno before calling it hardware-qualified.
+
+## Manual-entry and ROM-emulator qualification
+
+For typing on an actual KIM Uno without a cable:
+```sh
+make manual
+open build/TesseraGrid-KIMUno-Manual-Entry.txt
+```
+
+The 370-byte keypad-only image runs at 0200 through 0371. It retains all
+eight-by-eight automaton features and the front-panel interface but omits
+serial mode. The generated text has eight address-labelled bytes per line
+and a checksum. Type each hex pair followed by +; don't type the addresses
+as data. The original 500-byte serial/keypad binary is still preferred when
+a cable is available.
+
+### Run the program interactively in the ROM emulator
+
+The ROM images are separate test inputs, not shipped in this repository or
+the distribution package. The locally used images (under build/rom) are
+publicly available through https://github.com/alex-code1234/emu8/tree/master/kim1.
+Use the exact matching files KIM-1_65302.bin and KIM-1_65303.bin.
+
+```sh
+make test-rom
+./Start-TesseraGrid-Emulator.command
+./Start-TesseraGrid-Emulator.command --keypad
+```
+
+The emulator executes the original KIM-1 monitor and Tessera's assembled
+6502 instructions. Only four hardware-facing I/O calls (GETCH, OUTCH,
+SCANDS, GETKEY) are intercepted; the monitor's tape parser, hexadecimal
+entry, print-byte routine and GO path execute as real instructions. It
+starts at the monitor warm entry, not the hardware serial autobaud sequence.
+
+The previous modeled monitor test accidentally used 1E38 for PRTBYT.
+The original ROM demonstrated that the correct entry is 1E3B; release
+candidate 0.1.1 fixes it. Do not use the earlier 0.1.0 binary.
+
+Verified with the corrected build:
+- Original monitor LOAD parsed the paper tape and loaded all 500 bytes
+  byte-for-byte; GO ran the serial edition, and the terminal printed
+  the full board, stepped generations, loaded a block and selected HighLife.
+- Original monitor AD, DA, hex entry and + accepted all 370 bytes of the
+  hand-entry edition. GO ran it; LED state was 00 00 00, 00 01 20 after
+  row selection, then 01 01 00 after stepping.
+- Both binary variants separately match all 145 Golly frames and 1,664
+  full-board independent-reference generations.
+
+Physical KIM Uno board qualification is still outstanding.
