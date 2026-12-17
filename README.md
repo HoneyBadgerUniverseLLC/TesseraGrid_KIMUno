@@ -93,14 +93,12 @@ against a simple Python reference, including every possible center-cell plus
 eight-neighbor arrangement under both rules. It also verifies the real code
 for keypad controls and serial board formatting, with monitor I/O calls
 modeled at their documented entry addresses. The paper-tape encoder is
-round-trip checksum tested. Separately, Golly 3.3 produced 145 full 8×8 frames (9,280 exact cell states) across six cases. The actual 6502 machine code matched every state. The reference fixtures and reproducible generator are included. This is not yet a physical KIM Uno qualification.
+round-trip checksum tested. Separately, Golly 3.3 produced 145 full 8×8 frames (9,280 exact cell states) across six cases. The actual 6502 machine code matched every state. The reference fixtures and reproducible generator are included. The later physical KIM Uno qualification is recorded in [HARDWARE-QUALIFICATION.md](HARDWARE-QUALIFICATION.md).
 
 Measured maximum in that emulated workload: 21,586 CPU cycles per generation
 (not a physical performance measurement).
 
-See build/test.log for the run on the Mac Studio. To regenerate Golly fixtures, run `.venv/bin/python tools/golly_oracle.py /path/to/bgolly tests/fixtures/golly-8x8.json` and rerun `make test`. Physical serial transfer,
-actual ROM/firmware behavior, and keypad/LED operation must be verified on
-the KIM Uno before calling it hardware-qualified.
+See build/test.log for the run on the Mac Studio. To regenerate Golly fixtures, run `.venv/bin/python tools/golly_oracle.py /path/to/bgolly tests/fixtures/golly-8x8.json` and rerun `make test`. The full binary has since passed physical KIM Uno qualification; see the recorded hardware evidence.
 
 ## Manual-entry and ROM-emulator qualification
 
@@ -150,4 +148,4 @@ Verified with the corrected build:
 - Both binary variants separately match all 145 Golly frames and 1,664
   full-board independent-reference generations.
 
-Physical KIM Uno board qualification is still outstanding.
+Physical KIM Uno board qualification passed on 2026-12-17 for the full 500-byte binary. See [HARDWARE-QUALIFICATION.md](HARDWARE-QUALIFICATION.md) for scope and reproducible evidence. The smaller hand-entry image has not been loaded onto the physical board.
