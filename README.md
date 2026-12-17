@@ -10,6 +10,21 @@ and 13 bytes of workspace occupy $0020–$00AC. No second kilobyte, EEPROM,
 added RAM, floating-point library, display extension, or external processing
 is required. The 6502 stack and KIM monitor's normal workspace remain reserved.
 
+## Release 0.1.1 — hardware qualified
+
+[Download the release](https://github.com/HoneyBadgerUniverseLLC/TesseraGrid_KIMUno/releases/tag/v0.1.1).
+
+| Reference | Description |
+|---|---|
+| [6502 assembly source](src/tessera.asm) | Complete MIT-licensed implementation |
+| [Full assembler listing](docs/assembly/tessera-kim.lst) | Addresses, machine bytes, instructions and symbols (500 bytes) |
+| [Keypad-only assembler listing](docs/assembly/tessera-keypad.lst) | Compact 370-byte version |
+| [Manual hex entry sheet](docs/assembly/TesseraGrid-KIMUno-Manual-Entry.txt) | Keypad-only machine bytes by address |
+| [Hardware qualification](HARDWARE-QUALIFICATION.md) | Physical KIM Uno results, test scope and limitations |
+| [Physical qualification log](docs/validation/physical-kim-uno.log) | Six Golly cases, 145 matching frames |
+| [Physical recorded frames](tests/fixtures/kim-uno-hardware-2026-12-17.json) | Actual device output in machine-readable form |
+| [Golly reference frames](tests/fixtures/golly-8x8.json) | Independently generated reference data |
+
 ## Modes
 
 - $0200: KIM keypad and six-digit LED display.
@@ -98,7 +113,7 @@ round-trip checksum tested. Separately, Golly 3.3 produced 145 full 8×8 frames 
 Measured maximum in that emulated workload: 21,586 CPU cycles per generation
 (not a physical performance measurement).
 
-See build/test.log for the run on the Mac Studio. To regenerate Golly fixtures, run `.venv/bin/python tools/golly_oracle.py /path/to/bgolly tests/fixtures/golly-8x8.json` and rerun `make test`. The full binary has since passed physical KIM Uno qualification; see the recorded hardware evidence.
+See [the full-binary emulator test log](docs/validation/full-binary-emulator.log) for the run on the Mac Studio. To regenerate Golly fixtures, run `.venv/bin/python tools/golly_oracle.py /path/to/bgolly tests/fixtures/golly-8x8.json` and rerun `make test`. The full binary has since passed physical KIM Uno qualification; see the recorded hardware evidence.
 
 ## Manual-entry and ROM-emulator qualification
 
@@ -136,7 +151,7 @@ starts at the monitor warm entry, not the hardware serial autobaud sequence.
 
 The previous modeled monitor test accidentally used 1E38 for PRTBYT.
 The original ROM demonstrated that the correct entry is 1E3B; release
-candidate 0.1.1 fixes it. Do not use the earlier 0.1.0 binary.
+0.1.1 fixes it. Do not use the earlier 0.1.0 binary.
 
 Verified with the corrected build:
 - Original monitor LOAD parsed the paper tape and loaded all 500 bytes

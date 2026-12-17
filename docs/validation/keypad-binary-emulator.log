@@ -1,0 +1,8 @@
+PASS 1664 full-board generations; all 512 neighborhood configurations in both rules; max 21596 emulated CPU cycles/step
+Golly PASS block: 9 exact frames
+Golly PASS blinker: 11 exact frames
+Golly PASS wrapping_glider: 33 exact frames
+Golly PASS colliding_gliders: 26 exact frames
+Golly PASS life_soup: 33 exact frames
+Golly PASS highlife_soup: 33 exact frames
+PASS 145 complete Golly frames in 6 cases (9280 cell states)

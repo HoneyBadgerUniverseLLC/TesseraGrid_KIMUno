@@ -1,0 +1,333 @@
+
+; 64tass Turbo Assembler Macro V1.60.3243 listing file
+; 64tass --nostart --labels=build/tessera-kim.labels --list=build/tessera-kim.lst -o build/tessera-kim.bin src/tessera.asm
+; Thu Dec 17 17:20:08 2026
+
+;Offset	;Hex		;Monitor	;Source
+
+;******  Processing input file: src/tessera.asm
+
+=0					KEYPAD_ONLY = 0
+=$20					board    = $20
+=$60					nextbuf  = $60
+=$a0					gen      = $a0
+=$a1					row      = $a1
+=$a2					rule     = $a2       ; 0 Conway, $80 HighLife
+=$a3					base     = $a3
+=$a4					col      = $a4
+=$a5					left     = $a5
+=$a6					right    = $a6
+=$a7					up       = $a7
+=$a8					down     = $a8
+=$a9					count    = $a9
+=$aa					scanbase = $aa
+=$ab					key      = $ab
+=$ac					seedpos  = $ac
+=$f9					F9       = $f9
+=$fa					FA       = $fa
+=$fb					FB       = $fb
+=$1f1f					SCANDS   = $1f1f
+=$1f6a					GETKEY   = $1f6a
+=$1e5a					GETCH    = $1e5a
+=$1ea0					OUTCH    = $1ea0
+=$1e3b					PRTBYT   = $1e3b
+.0200	4c 06 02	jmp $0206	    jmp keypad_entry
+.0203	4c 2b 02	jmp $022b	    jmp serial_entry   ; $0203, with KIM monitor in serial mode
+.0206					keypad_entry:
+.0206	d8		cld		    cld
+.0207	20 57 02	jsr $0257	    jsr init
+.020a					keypad_loop:
+.020a	20 84 03	jsr $0384	    jsr make_display
+.020d					keypad_poll:
+.020d	20 1f 1f	jsr $1f1f	    jsr SCANDS
+.0210	20 6a 1f	jsr $1f6a	    jsr GETKEY
+.0213	c9 10		cmp #$10	    cmp #$10
+.0215	b0 f6		bcs $020d	    bcs keypad_poll
+.0217	85 ab		sta $ab		    sta key
+.0219					keypad_release:
+.0219	20 1f 1f	jsr $1f1f	    jsr SCANDS
+.021c	20 6a 1f	jsr $1f6a	    jsr GETKEY
+.021f	c9 10		cmp #$10	    cmp #$10
+.0221	90 f6		bcc $0219	    bcc keypad_release
+.0223	a5 ab		lda $ab		    lda key
+.0225	20 62 02	jsr $0262	    jsr command
+.0228	4c 0a 02	jmp $020a	    jmp keypad_loop
+.022b					serial_entry:
+.022b	d8		cld		    cld
+.022c	20 57 02	jsr $0257	    jsr init
+.022f					serial_loop:
+.022f	20 a4 03	jsr $03a4	    jsr print_board
+.0232					serial_input:
+.0232	20 5a 1e	jsr $1e5a	    jsr GETCH
+.0235	29 7f		and #$7f	    and #$7f
+.0237	c9 30		cmp #$30	    cmp #'0'
+.0239	90 f7		bcc $0232	    bcc serial_input
+.023b	c9 3a		cmp #$3a	    cmp #'9'+1
+.023d	90 0f		bcc $024e	    bcc digit
+.023f	29 df		and #$df	    and #$df
+.0241	c9 41		cmp #$41	    cmp #'A'
+.0243	90 ed		bcc $0232	    bcc serial_input
+.0245	c9 47		cmp #$47	    cmp #'F'+1
+.0247	b0 e9		bcs $0232	    bcs serial_input
+.0249	38		sec		    sec
+.024a	e9 37		sbc #$37	    sbc #'A'-10
+.024c	d0 03		bne $0251	    bne serial_cmd
+.024e					digit:
+.024e	38		sec		    sec
+.024f	e9 30		sbc #$30	    sbc #'0'
+.0251					serial_cmd:
+.0251	20 62 02	jsr $0262	    jsr command
+.0254	4c 2f 02	jmp $022f	    jmp serial_loop
+.0257					init:
+.0257	a9 00		lda #$00	    lda #0
+.0259	85 a2		sta $a2		    sta rule
+.025b	85 a1		sta $a1		    sta row
+.025d	a2 00		ldx #$00	    ldx #0
+.025f	4c b3 02	jmp $02b3	    jmp load_pattern
+.0262					command:
+.0262	c9 08		cmp #$08	    cmp #8
+.0264	90 21		bcc $0287	    bcc toggle
+.0266	f0 7e		beq $02e6	    beq step
+.0268	c9 09		cmp #$09	    cmp #9
+.026a	f0 2c		beq $0298	    beq nextrow
+.026c	c9 0a		cmp #$0a	    cmp #10
+.026e	f0 2f		beq $029f	    beq prevrow
+.0270	c9 0b		cmp #$0b	    cmp #11
+.0272	f0 35		beq $02a9	    beq glider
+.0274	c9 0c		cmp #$0c	    cmp #12
+.0276	f0 35		beq $02ad	    beq blinker
+.0278	c9 0d		cmp #$0d	    cmp #13
+.027a	f0 35		beq $02b1	    beq block
+.027c	c9 0e		cmp #$0e	    cmp #14
+.027e	f0 49		beq $02c9	    beq clear
+.0280	a5 a2		lda $a2		    lda rule
+.0282	49 80		eor #$80	    eor #$80
+.0284	85 a2		sta $a2		    sta rule
+.0286	60		rts		    rts
+.0287					toggle:
+.0287	85 a4		sta $a4		    sta col
+.0289	a5 a1		lda $a1		    lda row
+.028b	0a		asl a		    asl a
+.028c	0a		asl a		    asl a
+.028d	0a		asl a		    asl a
+.028e	05 a4		ora $a4		    ora col
+.0290	aa		tax		    tax
+.0291	b5 20		lda $20,x	    lda board,x
+.0293	49 01		eor #$01	    eor #1
+.0295	95 20		sta $20,x	    sta board,x
+.0297	60		rts		    rts
+.0298					nextrow:
+.0298	a5 a1		lda $a1		    lda row
+.029a	18		clc		    clc
+.029b	69 01		adc #$01	    adc #1
+.029d	d0 05		bne $02a4	    bne saverow
+.029f					prevrow:
+.029f	a5 a1		lda $a1		    lda row
+.02a1	38		sec		    sec
+.02a2	e9 01		sbc #$01	    sbc #1
+.02a4					saverow:
+.02a4	29 07		and #$07	    and #7
+.02a6	85 a1		sta $a1		    sta row
+.02a8	60		rts		    rts
+.02a9					glider:
+.02a9	a2 00		ldx #$00	    ldx #0
+.02ab	f0 06		beq $02b3	    beq load_pattern
+.02ad					blinker:
+.02ad	a2 06		ldx #$06	    ldx #6
+.02af	d0 02		bne $02b3	    bne load_pattern
+.02b1					block:
+.02b1	a2 0a		ldx #$0a	    ldx #10
+.02b3					load_pattern:
+.02b3	86 ac		stx $ac		    stx seedpos
+.02b5	20 c9 02	jsr $02c9	    jsr clear
+.02b8	a6 ac		ldx $ac		    ldx seedpos
+.02ba					seedloop:
+.02ba	bd d7 02	lda $02d7,x	    lda patterns,x
+.02bd	30 09		bmi $02c8	    bmi done
+.02bf	a8		tay		    tay
+.02c0	a9 01		lda #$01	    lda #1
+.02c2	99 20 00	sta $0020,y	    sta board,y
+.02c5	e8		inx		    inx
+.02c6	d0 f2		bne $02ba	    bne seedloop
+.02c8					done:
+.02c8	60		rts		    rts
+.02c9					clear:
+.02c9	a9 00		lda #$00	    lda #0
+.02cb	85 a0		sta $a0		    sta gen
+.02cd	a2 3f		ldx #$3f	    ldx #63
+.02cf					clearloop:
+.02cf	95 20		sta $20,x	    sta board,x
+.02d1	95 60		sta $60,x	    sta nextbuf,x
+.02d3	ca		dex		    dex
+.02d4	10 f9		bpl $02cf	    bpl clearloop
+.02d6	60		rts		    rts
+.02d7					patterns:
+>02d7	0a 13 19 1a 1b ff		    .byte 10,19,25,26,27,$ff ; glider
+>02dd	1a 1b 1c ff			    .byte 26,27,28,$ff       ; blinker
+>02e1	1b 1c 23 24 ff			    .byte 27,28,35,36,$ff    ; block
+.02e6					step:
+.02e6	a2 00		ldx #$00	    ldx #0
+.02e8					cell:
+.02e8	8a		txa		    txa
+.02e9	29 07		and #$07	    and #7
+.02eb	85 a4		sta $a4		    sta col
+.02ed	18		clc		    clc
+.02ee	69 07		adc #$07	    adc #7
+.02f0	29 07		and #$07	    and #7
+.02f2	85 a5		sta $a5		    sta left
+.02f4	a5 a4		lda $a4		    lda col
+.02f6	18		clc		    clc
+.02f7	69 01		adc #$01	    adc #1
+.02f9	29 07		and #$07	    and #7
+.02fb	85 a6		sta $a6		    sta right
+.02fd	8a		txa		    txa
+.02fe	29 38		and #$38	    and #$38
+.0300	85 a3		sta $a3		    sta base
+.0302	38		sec		    sec
+.0303	e9 08		sbc #$08	    sbc #8
+.0305	29 3f		and #$3f	    and #$3f
+.0307	85 a7		sta $a7		    sta up
+.0309	a5 a3		lda $a3		    lda base
+.030b	18		clc		    clc
+.030c	69 08		adc #$08	    adc #8
+.030e	29 3f		and #$3f	    and #$3f
+.0310	85 a8		sta $a8		    sta down
+.0312	a9 00		lda #$00	    lda #0
+.0314	85 a9		sta $a9		    sta count
+.0316	a5 a7		lda $a7		    lda up
+.0318	20 5c 03	jsr $035c	    jsr countrow
+.031b	a5 a3		lda $a3		    lda base
+.031d	20 5c 03	jsr $035c	    jsr countrow
+.0320	a5 a8		lda $a8		    lda down
+.0322	20 5c 03	jsr $035c	    jsr countrow
+.0325	a5 a9		lda $a9		    lda count
+.0327	38		sec		    sec
+.0328	f5 20		sbc $20,x	    sbc board,x
+.032a	c9 03		cmp #$03	    cmp #3
+.032c	f0 10		beq $033e	    beq alive
+.032e	c9 02		cmp #$02	    cmp #2
+.0330	f0 10		beq $0342	    beq unchanged
+.0332	c9 06		cmp #$06	    cmp #6
+.0334	d0 11		bne $0347	    bne dead
+.0336	24 a2		bit $a2		    bit rule
+.0338	10 0d		bpl $0347	    bpl dead
+.033a	b5 20		lda $20,x	    lda board,x
+.033c	d0 09		bne $0347	    bne dead
+.033e					alive:
+.033e	a9 01		lda #$01	    lda #1
+.0340	d0 07		bne $0349	    bne storecell
+.0342					unchanged:
+.0342	b5 20		lda $20,x	    lda board,x
+.0344	4c 49 03	jmp $0349	    jmp storecell
+.0347					dead:
+.0347	a9 00		lda #$00	    lda #0
+.0349					storecell:
+.0349	95 60		sta $60,x	    sta nextbuf,x
+.034b	e8		inx		    inx
+.034c	e0 40		cpx #$40	    cpx #64
+.034e	d0 98		bne $02e8	    bne cell
+.0350	a2 3f		ldx #$3f	    ldx #63
+.0352					copyloop:
+.0352	b5 60		lda $60,x	    lda nextbuf,x
+.0354	95 20		sta $20,x	    sta board,x
+.0356	ca		dex		    dex
+.0357	10 f9		bpl $0352	    bpl copyloop
+.0359	e6 a0		inc $a0		    inc gen
+.035b	60		rts		    rts
+.035c					countrow:
+.035c	85 aa		sta $aa		    sta scanbase
+.035e	05 a5		ora $a5		    ora left
+.0360	a8		tay		    tay
+.0361	b9 20 00	lda $0020,y	    lda board,y
+.0364	18		clc		    clc
+.0365	65 a9		adc $a9		    adc count
+.0367	85 a9		sta $a9		    sta count
+.0369	a5 aa		lda $aa		    lda scanbase
+.036b	05 a4		ora $a4		    ora col
+.036d	a8		tay		    tay
+.036e	b9 20 00	lda $0020,y	    lda board,y
+.0371	18		clc		    clc
+.0372	65 a9		adc $a9		    adc count
+.0374	85 a9		sta $a9		    sta count
+.0376	a5 aa		lda $aa		    lda scanbase
+.0378	05 a6		ora $a6		    ora right
+.037a	a8		tay		    tay
+.037b	b9 20 00	lda $0020,y	    lda board,y
+.037e	18		clc		    clc
+.037f	65 a9		adc $a9		    adc count
+.0381	85 a9		sta $a9		    sta count
+.0383	60		rts		    rts
+.0384					make_display:
+.0384	a5 a0		lda $a0		    lda gen
+.0386	85 fb		sta $fb		    sta FB
+.0388	a5 a1		lda $a1		    lda row
+.038a	05 a2		ora $a2		    ora rule
+.038c	85 fa		sta $fa		    sta FA
+.038e	a5 a1		lda $a1		    lda row
+.0390	0a		asl a		    asl a
+.0391	0a		asl a		    asl a
+.0392	0a		asl a		    asl a
+.0393	aa		tax		    tax
+.0394	a0 08		ldy #$08	    ldy #8
+.0396	a9 00		lda #$00	    lda #0
+.0398	85 f9		sta $f9		    sta F9
+.039a					maskloop:
+.039a	b5 20		lda $20,x	    lda board,x
+.039c	4a		lsr a		    lsr a
+.039d	26 f9		rol $f9		    rol F9
+.039f	e8		inx		    inx
+.03a0	88		dey		    dey
+.03a1	d0 f7		bne $039a	    bne maskloop
+.03a3	60		rts		    rts
+.03a4					print_board:
+.03a4	20 e0 03	jsr $03e0	    jsr newline
+.03a7	a5 a0		lda $a0		    lda gen
+.03a9	20 3b 1e	jsr $1e3b	    jsr PRTBYT
+.03ac	a9 20		lda #$20	    lda #' '
+.03ae	20 a0 1e	jsr $1ea0	    jsr OUTCH
+.03b1	a5 a1		lda $a1		    lda row
+.03b3	05 a2		ora $a2		    ora rule
+.03b5	20 3b 1e	jsr $1e3b	    jsr PRTBYT
+.03b8	20 e0 03	jsr $03e0	    jsr newline
+.03bb	a2 00		ldx #$00	    ldx #0
+.03bd					printcell:
+.03bd	b5 20		lda $20,x	    lda board,x
+.03bf	f0 04		beq $03c5	    beq dot
+.03c1	a9 23		lda #$23	    lda #'#'
+.03c3	d0 02		bne $03c7	    bne emit
+.03c5					dot:
+.03c5	a9 2e		lda #$2e	    lda #'.'
+.03c7					emit:
+.03c7	20 ea 03	jsr $03ea	    jsr out_preserve_x
+.03ca	e8		inx		    inx
+.03cb	8a		txa		    txa
+.03cc	29 07		and #$07	    and #7
+.03ce	d0 ed		bne $03bd	    bne printcell
+.03d0	20 d8 03	jsr $03d8	    jsr newline_x
+.03d3	e0 40		cpx #$40	    cpx #64
+.03d5	d0 e6		bne $03bd	    bne printcell
+.03d7	60		rts		    rts
+.03d8					newline_x:
+.03d8	8a		txa		    txa
+.03d9	48		pha		    pha
+.03da	20 e0 03	jsr $03e0	    jsr newline
+.03dd	68		pla		    pla
+.03de	aa		tax		    tax
+.03df	60		rts		    rts
+.03e0					newline:
+.03e0	a9 0d		lda #$0d	    lda #13
+.03e2	20 a0 1e	jsr $1ea0	    jsr OUTCH
+.03e5	a9 0a		lda #$0a	    lda #10
+.03e7	4c a0 1e	jmp $1ea0	    jmp OUTCH
+.03ea					out_preserve_x:
+.03ea	a8		tay		    tay
+.03eb	8a		txa		    txa
+.03ec	48		pha		    pha
+.03ed	98		tya		    tya
+.03ee	20 a0 1e	jsr $1ea0	    jsr OUTCH
+.03f1	68		pla		    pla
+.03f2	aa		tax		    tax
+.03f3	60		rts		    rts
+.03f4					program_end:
+
+;******  End of listing

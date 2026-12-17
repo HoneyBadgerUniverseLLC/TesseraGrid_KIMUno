@@ -1,0 +1,8 @@
+HARDWARE GOLLY PASS block: 9 exact frames
+HARDWARE GOLLY PASS blinker: 11 exact frames
+HARDWARE GOLLY PASS wrapping_glider: 33 exact frames
+HARDWARE GOLLY PASS colliding_gliders: 26 exact frames
+HARDWARE GOLLY PASS life_soup: 33 exact frames
+HARDWARE GOLLY PASS highlife_soup: 33 exact frames
+PASS PHYSICAL KIM UNO: 145 frames, 9280 cell states
+Left at Conway glider, generation 0

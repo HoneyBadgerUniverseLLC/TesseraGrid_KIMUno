@@ -1,5 +1,5 @@
 # TesseraGrid — physical KIM Uno qualification
-**2026-12-17 · candidate 0.1.1 · PASS**
+**2026-12-17 · release 0.1.1 · PASS**
 
 A physical KIM Uno (Arduino Pro Mini running the KIM Uno's 6502 emulator and
 KIM monitor) was connected by USB-TTL serial to the Mac Studio. The monitor
@@ -36,7 +36,8 @@ The machine-readable physical output is retained in
 tests/fixtures/kim-uno-hardware-2026-12-17.json. Independent original Golly
 fixtures remain in tests/fixtures/golly-8x8.json. Hardware raw serial logs,
 RAM backup and readback are preserved separately in build/hardware (not
-published). Reproduce with tools/qualify_hardware.py using an explicitly
+published). A sanitized qualification transcript is included at
+[docs/validation/physical-kim-uno.log](docs/validation/physical-kim-uno.log). Reproduce with tools/qualify_hardware.py using an explicitly
 identified and connected device running the verified binary in TTY mode.
 
 The 370-byte keypad-only variant passed original-ROM manual-entry and Golly

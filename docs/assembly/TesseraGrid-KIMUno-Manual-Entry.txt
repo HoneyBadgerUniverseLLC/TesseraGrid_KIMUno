@@ -1,0 +1,69 @@
+TESSERAGRID — KIM UNO KEYPAD EDITION
+370 bytes. Load at 0200. Last byte at 0371.
+
+Before entering: save any wanted RAM program. This replaces RAM from
+0200 through 0371, and uses 0020–00AC when running.
+Turn off single-step. Press RS (reset), AD, then 0 2 0 0.
+Press DA once. Enter each pair of hex digits, followed by +.
+At the start of each line, confirm the displayed address matches the
+address in the left column. Do not type the address as data.
+After the last byte, press AD, 0 2 0 0, then GO.
+
+Address   Eight bytes (one pair at a time)
+-------   ------------------------------
+0200      D8  20  25  02  20  52  03  20
+0208      1F  1F  20  6A  1F  C9  10  B0
+0210      F6  85  AB  20  1F  1F  20  6A
+0218      1F  C9  10  90  F6  A5  AB  20
+0220      30  02  4C  04  02  A9  00  85
+0228      A2  85  A1  A2  00  4C  81  02
+0230      C9  08  90  21  F0  7E  C9  09
+0238      F0  2C  C9  0A  F0  2F  C9  0B
+0240      F0  35  C9  0C  F0  35  C9  0D
+0248      F0  35  C9  0E  F0  49  A5  A2
+0250      49  80  85  A2  60  85  A4  A5
+0258      A1  0A  0A  0A  05  A4  AA  B5
+0260      20  49  01  95  20  60  A5  A1
+0268      18  69  01  D0  05  A5  A1  38
+0270      E9  01  29  07  85  A1  60  A2
+0278      00  F0  06  A2  06  D0  02  A2
+0280      0A  86  AC  20  97  02  A6  AC
+0288      BD  A5  02  30  09  A8  A9  01
+0290      99  20  00  E8  D0  F2  60  A9
+0298      00  85  A0  A2  3F  95  20  95
+02A0      60  CA  10  F9  60  0A  13  19
+02A8      1A  1B  FF  1A  1B  1C  FF  1B
+02B0      1C  23  24  FF  A2  00  8A  29
+02B8      07  85  A4  18  69  07  29  07
+02C0      85  A5  A5  A4  18  69  01  29
+02C8      07  85  A6  8A  29  38  85  A3
+02D0      38  E9  08  29  3F  85  A7  A5
+02D8      A3  18  69  08  29  3F  85  A8
+02E0      A9  00  85  A9  A5  A7  20  2A
+02E8      03  A5  A3  20  2A  03  A5  A8
+02F0      20  2A  03  A5  A9  38  F5  20
+02F8      C9  03  F0  10  C9  02  F0  10
+0300      C9  06  D0  11  24  A2  10  0D
+0308      B5  20  D0  09  A9  01  D0  07
+0310      B5  20  4C  17  03  A9  00  95
+0318      60  E8  E0  40  D0  98  A2  3F
+0320      B5  60  95  20  CA  10  F9  E6
+0328      A0  60  85  AA  05  A5  A8  B9
+0330      20  00  18  65  A9  85  A9  A5
+0338      AA  05  A4  A8  B9  20  00  18
+0340      65  A9  85  A9  A5  AA  05  A6
+0348      A8  B9  20  00  18  65  A9  85
+0350      A9  60  A5  A0  85  FB  A5  A1
+0358      05  A2  85  FA  A5  A1  0A  0A
+0360      0A  AA  A0  08  A9  00  85  F9
+0368      B5  20  4A  26  F9  E8  88  D0
+0370      F7  60
+
+SHA-256 (binary): 4b957e2b3816d671b6403b955dd7e5514e2cc10ed6883af8c07e94c2471719f4
+
+Expected first display: 00 00 00 (generation 0, row 0, no live cells).
+Press 9: 00 01 20 (the glider's first active row).
+Press 8: generation advances; first two digits become 01.
+0–7 toggle cell, 8 step, 9 next row, A previous row,
+B glider, C blinker, D block, E clear, F rule (80-series rows = HighLife).
+ST stops and returns to monitor. This smaller build has no serial UI.
