@@ -164,3 +164,7 @@ Verified with the corrected build:
   full-board independent-reference generations.
 
 Physical KIM Uno board qualification passed on 2026-12-17 for the full 500-byte binary. See [HARDWARE-QUALIFICATION.md](HARDWARE-QUALIFICATION.md) for scope and reproducible evidence. The smaller hand-entry image has not been loaded onto the physical board.
+
+## TesseraGrid reference profile
+
+The [desktop Rust TesseraGrid](https://github.com/HoneyBadgerUniverseLLC/TesseraGrid) is the behavioral reference. This vintage-minimal port conforms within its explicit 8×8 toroidal Life/HighLife scope. No desktop-sized history, motion tracker, bookmark storage or display features are required on the KIM Uno. The 500-byte program and 141-byte workspace remain unchanged; its generation counter deliberately wraps at 256. Run `python3 tests/reference_archive.py` to recheck all six archived device cases against both Golly and independent B/S evolution. This rechecks historical evidence, not a new hardware or assembled-binary qualification.
