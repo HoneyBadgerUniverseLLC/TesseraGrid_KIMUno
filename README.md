@@ -1,5 +1,9 @@
 # TesseraGrid for KIM Uno
 
+<!-- hbu-portfolio-badges -->
+[![Release](https://img.shields.io/github/v/release/HoneyBadgerUniverseLLC/TesseraGrid_KIMUno?include_prereleases)](https://github.com/HoneyBadgerUniverseLLC/TesseraGrid_KIMUno/releases) [![License](https://img.shields.io/github/license/HoneyBadgerUniverseLLC/TesseraGrid_KIMUno)](https://github.com/HoneyBadgerUniverseLLC/TesseraGrid_KIMUno/blob/main/LICENSE)
+<!-- /hbu-portfolio-badges -->
+
 [Project Wiki](https://github.com/HoneyBadgerUniverseLLC/TesseraGrid_KIMUno/wiki)
 
 A deliberately tiny TesseraGrid port for the KIM Uno and KIM-1. Written in
