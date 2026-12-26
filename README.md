@@ -1,5 +1,7 @@
 # TesseraGrid for KIM Uno
 
+[Project Wiki](https://github.com/HoneyBadgerUniverseLLC/TesseraGrid_KIMUno/wiki)
+
 A deliberately tiny TesseraGrid port for the KIM Uno and KIM-1. Written in
 NMOS 6502 assembly, using the standard monitor routines rather than altering
 the KIM Uno firmware. It computes every generation on the target, not on the
